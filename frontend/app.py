@@ -7,7 +7,18 @@ import plotly.graph_objects as go
 import plotly.express as px
 import pandas as pd
 
-from frontend.styles import FORMAL_CSS, PLOT_LAYOUT, AXIS_LAYOUT
+import sys
+from pathlib import Path
+
+# Ensure project root and frontend dir are in sys.path
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
+
+try:
+    from frontend.styles import FORMAL_CSS, PLOT_LAYOUT, AXIS_LAYOUT
+except ImportError:
+    from styles import FORMAL_CSS, PLOT_LAYOUT, AXIS_LAYOUT
 
 # ── Page Configuration ────────────────────────────────────────────────────────
 st.set_page_config(
@@ -100,11 +111,14 @@ with st.sidebar:
 st.markdown("""
 <div class="corp-header">
     <div>
-        <div class="corp-title">NexStock Intelligence Suite</div>
+        <div class="corp-title">
+            <span>🏢 NexStock IBP™</span>
+            <span class="corp-title-badge">ENTERPRISE EDITION</span>
+        </div>
         <div class="corp-sub">Multi-Echelon Demand Forecasting · Stochastic Inventory Optimization · Supply Chain Resilience</div>
     </div>
     <div>
-        <span class="corp-pill">ENTERPRISE EDITION · 16 SKUs · SQLITE PERSISTENT</span>
+        <span class="corp-pill">● SYSTEM ONLINE · 16 SKUs · SQLITE PERSISTENT</span>
     </div>
 </div>
 """, unsafe_allow_html=True)

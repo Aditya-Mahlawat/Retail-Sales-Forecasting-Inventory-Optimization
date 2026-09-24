@@ -33,3 +33,16 @@ app.add_middleware(
 )
 
 app.include_router(router)
+
+
+@app.get("/")
+def root():
+    return {
+        "status": "online",
+        "platform": "NexStock Enterprise · Retail Supply Chain Intelligence API",
+        "version": "2.0.0",
+        "interactive_docs": "http://127.0.0.1:8001/docs",
+        "api_health": "http://127.0.0.1:8001/api/v1/retail/health",
+        "executive_summary": "http://127.0.0.1:8001/api/v1/retail/executive-summary",
+        "streamlit_dashboard": "http://localhost:8501",
+    }
