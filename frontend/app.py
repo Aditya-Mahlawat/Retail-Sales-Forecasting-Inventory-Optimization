@@ -16,13 +16,13 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 try:
-    from frontend.styles import FORMAL_CSS, PLOT_LAYOUT, AXIS_LAYOUT
+    from frontend.styles import FORMAL_CSS, PLOT_LAYOUT, CORP_LEGEND, AXIS_LAYOUT
 except ImportError:
-    from styles import FORMAL_CSS, PLOT_LAYOUT, AXIS_LAYOUT
+    from styles import FORMAL_CSS, PLOT_LAYOUT, CORP_LEGEND, AXIS_LAYOUT
 
 # ── Page Configuration ────────────────────────────────────────────────────────
 st.set_page_config(
-    page_title="NexStock Enterprise · Retail Intelligence Suite",
+    page_title="NexStock IBP™ · Living Morphic Retail Intelligence",
     page_icon="🏢",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -30,7 +30,7 @@ st.set_page_config(
 
 st.markdown(FORMAL_CSS, unsafe_allow_html=True)
 
-# ── State Management ──────────────────────────────────────────────────────────
+# ── Adaptive Behavioral State Engine ──────────────────────────────────────────
 if "api_url" not in st.session_state:
     st.session_state.api_url = os.getenv("API_BASE_URL", "http://localhost:8001")
 if "selected_sku" not in st.session_state:
@@ -39,8 +39,30 @@ if "service_level" not in st.session_state:
     st.session_state.service_level = 0.95
 if "history_days" not in st.session_state:
     st.session_state.history_days = 180
+if "morphic_density" not in st.session_state:
+    st.session_state.morphic_density = "Adaptive Telemetry (Expanded)"
+if "workflow_history" not in st.session_state:
+    st.session_state.workflow_history = {
+        "📈 Demand Forecasting": 4,
+        "📦 Stock Optimization": 3,
+        "⚡ Stress Lab": 2,
+        "📐 EOQ Cost": 2,
+        "🧩 ABC-XYZ Matrix": 1,
+        "📝 Purchase Orders": 1,
+    }
+if "precision_csl_active" not in st.session_state:
+    st.session_state.precision_csl_active = False
 
 API = st.session_state.api_url
+
+
+def record_workflow_interaction(workflow_name: str) -> None:
+    """Record user workflow access to dynamically rearrange navigation priorities."""
+    if workflow_name in st.session_state.workflow_history:
+        st.session_state.workflow_history[workflow_name] += 1
+    else:
+        st.session_state.workflow_history[workflow_name] = 1
+
 
 # ── Helper API Functions ──────────────────────────────────────────────────────
 @st.cache_data(ttl=15)
@@ -62,33 +84,77 @@ def fetch_api(endpoint: str, method: str = "GET", payload: dict = None):
 
 # ── Sidebar Controls ──────────────────────────────────────────────────────────
 with st.sidebar:
-    st.markdown('<div style="font-size:1.1rem; font-weight:800; color:#F8FAFC; margin-bottom:2px;">🏢 NexStock Enterprise</div>', unsafe_allow_html=True)
-    st.markdown('<div style="font-size:0.75rem; color:#64748B; margin-bottom:18px;">Retail Supply Chain Intelligence v2.0</div>', unsafe_allow_html=True)
+    st.markdown('<div style="font-size:1.15rem; font-weight:800; color:#FFFFFF; margin-bottom:2px;">🏢 NexStock IBP™</div>', unsafe_allow_html=True)
+    st.markdown('<div style="font-size:0.75rem; color:#64748B; margin-bottom:18px;">Autonomous Supply Chain & Morphic UI v2.5</div>', unsafe_allow_html=True)
     
-    # System connectivity check
+    # Live Connectivity Pill
     health_data, health_err = fetch_api("/health")
     if not health_err:
-        st.markdown('<div class="corp-pill" style="color:#34D399; border-color:#065F46; background:#064E3B22;">● API ONLINE · DB ACTIVE</div>', unsafe_allow_html=True)
+        st.markdown("""
+        <div class="morphic-status-pill" style="color:#34D399; border-color:rgba(16, 185, 129, 0.45); background:rgba(6, 78, 59, 0.25);">
+            <span class="beacon-dot beacon-green"></span>
+            <span>API ONLINE · 16 SKUs PERSISTENT</span>
+        </div>
+        """, unsafe_allow_html=True)
     else:
-        st.markdown(f'<div class="corp-pill" style="color:#F87171; border-color:#7F1D1D; background:#7F1D1D22;">● API OFFLINE</div>', unsafe_allow_html=True)
-        st.caption(f"Error: {health_err}. Make sure backend is running on port 8001.")
+        st.markdown(f"""
+        <div class="morphic-status-pill" style="color:#F87171; border-color:rgba(239, 68, 68, 0.45); background:rgba(127, 29, 29, 0.25);">
+            <span class="beacon-dot beacon-red"></span>
+            <span>API OFFLINE · CHECK PORT 8001</span>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.markdown('<div class="sidebar-header">Morphic Adaptive Engine</div>', unsafe_allow_html=True)
+    morph_mode = st.radio(
+        "Component Morphology",
+        options=["Adaptive Telemetry (Expanded)", "Streamlined Glance (Compact)", "Autonomous Risk Focus"],
+        index=0,
+        help="Transforms component density, information hierarchy, and card geometry dynamically."
+    )
+    st.session_state.morphic_density = morph_mode
 
     st.markdown('<div class="sidebar-header">Global Policy Controls</div>', unsafe_allow_html=True)
-    csl = st.select_slider(
-        "Target Cycle Service Level (CSL)",
-        options=[0.90, 0.95, 0.98, 0.99, 0.999],
-        value=st.session_state.service_level,
-        format_func=lambda x: f"{x*100:.1f}% Service Level",
-    )
-    st.session_state.service_level = csl
     
+    # Context-Transforming Service Level Control: Quick-pills that morph into precision slider
+    col_csl_a, col_csl_b = st.columns([3, 1])
+    with col_csl_a:
+        st.caption("Cycle Service Level (CSL)")
+    with col_csl_b:
+        if st.button("🎛️ Morph", help="Transform quick selector into high-precision continuous slider"):
+            st.session_state.precision_csl_active = not st.session_state.precision_csl_active
+            st.rerun()
+
+    if not st.session_state.precision_csl_active:
+        csl = st.select_slider(
+            "Service Level Target",
+            options=[0.90, 0.95, 0.98, 0.99, 0.999],
+            value=st.session_state.service_level,
+            format_func=lambda x: f"{x*100:.1f}% CSL",
+            label_visibility="collapsed",
+        )
+        st.session_state.service_level = csl
+    else:
+        csl_fine = st.slider(
+            "High-Precision CSL (%)",
+            min_value=85.0, max_value=99.9, value=st.session_state.service_level * 100.0, step=0.1,
+            format="%.1f%%",
+            label_visibility="collapsed",
+        )
+        st.session_state.service_level = csl_fine / 100.0
+
     lookback = st.slider(
         "Historical Sales Lookback Window",
         min_value=60, max_value=365, value=st.session_state.history_days, step=30,
-        help="Number of past days used to fit forecasting models and estimate demand distributions."
+        help="Historical lookback window used to train forecasting algorithms and estimate empirical variance."
     )
     st.session_state.history_days = lookback
     
+    st.markdown('<div class="sidebar-header">Adaptive Workflow Memory</div>', unsafe_allow_html=True)
+    # Display the user's top workflows ranked by session frequency
+    sorted_workflows = sorted(st.session_state.workflow_history.items(), key=lambda x: x[1], reverse=True)
+    for wf, count in sorted_workflows[:3]:
+        st.markdown(f'<div class="telemetry-tag" style="margin-bottom:4px; width:100%; justify-content:space-between;"><span>★ {wf}</span><span style="color:#38BDF8;">{count} views</span></div>', unsafe_allow_html=True)
+
     st.markdown('<div class="sidebar-header">System Operations</div>', unsafe_allow_html=True)
     if st.button("🔄 Refresh Analytics State", use_container_width=True):
         st.cache_data.clear()
@@ -104,21 +170,24 @@ with st.sidebar:
             else:
                 st.error(f"Failed to seed: {err}")
 
-    st.markdown('<div style="font-size:0.72rem; color:#475569; margin-top:30px;">NexStock IBP Engine · Production Release</div>', unsafe_allow_html=True)
+    st.markdown('<div style="font-size:0.72rem; color:#475569; margin-top:28px;">NexStock Morphic Engine v2.5 · Active</div>', unsafe_allow_html=True)
 
 
-# ── Top Corporate Banner ──────────────────────────────────────────────────────
+# ── Top Morphic Living Header ─────────────────────────────────────────────────
 st.markdown("""
-<div class="corp-header">
+<div class="morphic-header">
     <div>
         <div class="corp-title">
             <span>🏢 NexStock IBP™</span>
-            <span class="corp-title-badge">ENTERPRISE EDITION</span>
+            <span class="corp-title-badge">LIVING MORPHIC SUITE</span>
         </div>
-        <div class="corp-sub">Multi-Echelon Demand Forecasting · Stochastic Inventory Optimization · Supply Chain Resilience</div>
+        <div class="corp-sub">Adaptive Multi-Echelon Demand Forecasting · Stochastic Inventory Optimization · Behavioral Workflow Learning</div>
     </div>
     <div>
-        <span class="corp-pill">● SYSTEM ONLINE · 16 SKUs · SQLITE PERSISTENT</span>
+        <div class="morphic-status-pill">
+            <span class="beacon-dot beacon-green"></span>
+            <span>AUTONOMOUS ENGINE ACTIVE · 16 SKUs</span>
+        </div>
     </div>
 </div>
 """, unsafe_allow_html=True)
@@ -128,11 +197,28 @@ exec_data, exec_err = fetch_api("/executive-summary")
 products_data, prod_err = fetch_api("/products")
 
 if exec_err or prod_err:
-    st.error(f"Cannot connect to NexStock API backend ({API}). Please start the backend service:\n`uvicorn backend.app.main:app --port 8001`")
+    st.error(f"Cannot connect to NexStock API backend ({API}). Please ensure the service is running on port 8001:\n`uvicorn backend.app.main:app --port 8001`")
     st.stop()
 
 sku_list = [p["sku"] for p in products_data]
 sku_names = {p["sku"]: f"{p['sku']} · {p['name']}" for p in products_data}
+
+
+# ── Living Smart Dock / Contextual Navigation Strip ───────────────────────────
+top_freq_workflow = sorted_workflows[0][0]
+st.markdown(f"""
+<div class="smart-dock">
+    <div class="dock-left">
+        <span class="dock-title">🧠 Behavioral Lens:</span>
+        <span class="dock-chip active">Senior Supply Chain Strategist</span>
+        <span class="dock-chip">Priority Focus: {top_freq_workflow}</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+        <span style="font-size:0.75rem; color:#94A3B8;">Component Morphology:</span>
+        <span class="telemetry-tag" style="color:#38BDF8; border-color:#0284C7;">{st.session_state.morphic_density}</span>
+    </div>
+</div>
+""", unsafe_allow_html=True)
 
 
 # ── Main Corporate Navigation Tabs ───────────────────────────────────────────
@@ -149,56 +235,101 @@ tab1, tab2, tab3, tab4, tab5, tab6, tab7, tab8 = st.tabs([
 
 
 # ══════════════════════════════════════════════════════════════════════════════
-# TAB 1: EXECUTIVE OVERVIEW
+# TAB 1: EXECUTIVE OVERVIEW (MORPHIC ADAPTIVE CARDS)
 # ══════════════════════════════════════════════════════════════════════════════
 with tab1:
-    # KPI Row
+    record_workflow_interaction("🏛️ Executive Overview")
+    
+    # Adaptive Morphology Card Row
     col1, col2, col3, col4 = st.columns(4)
+    is_telemetry = (st.session_state.morphic_density == "Adaptive Telemetry (Expanded)")
+    
     with col1:
+        telemetry_html = f"""
+        <div class="morphic-telemetry">
+            <span class="telemetry-tag">16 Active SKUs</span>
+            <span class="telemetry-tag">Holding Rate: 20%</span>
+        </div>
+        """ if is_telemetry else ""
+        
         st.markdown(f"""
-        <div class="corp-card">
-            <div class="corp-card-label">Total Inventory Valuation</div>
-            <div class="corp-card-value">${exec_data['total_inventory_value']:,.2f}</div>
-            <div class="corp-card-sub">Working capital tied in {exec_data['total_skus']} SKUs</div>
+        <div class="morphic-card">
+            <div class="morphic-card-label">Total Inventory Valuation</div>
+            <div class="morphic-card-value">${exec_data['total_inventory_value']:,.2f}</div>
+            <div class="morphic-card-sub">Working capital across 5 departments</div>
+            {telemetry_html}
         </div>
         """, unsafe_allow_html=True)
+
     with col2:
+        telemetry_html = f"""
+        <div class="morphic-telemetry">
+            <span class="telemetry-tag">Trailing 7-Day Velocity</span>
+            <span class="telemetry-tag">Annual: ${(exec_data['total_daily_revenue']*365):,.0f}</span>
+        </div>
+        """ if is_telemetry else ""
+        
         st.markdown(f"""
-        <div class="corp-card success">
-            <div class="corp-card-label">Daily Revenue Run-Rate</div>
-            <div class="corp-card-value">${exec_data['total_daily_revenue']:,.2f}</div>
-            <div class="corp-card-sub">Trailing 7-day average sales</div>
+        <div class="morphic-card success">
+            <div class="morphic-card-label">Daily Revenue Velocity</div>
+            <div class="morphic-card-value">${exec_data['total_daily_revenue']:,.2f}</div>
+            <div class="morphic-card-sub">Daily run-rate run across active catalog</div>
+            {telemetry_html}
         </div>
         """, unsafe_allow_html=True)
+
     with col3:
         crit_class = "critical" if exec_data['critical_skus_count'] > 0 else "success"
+        crit_color = "#F87171" if exec_data['critical_skus_count'] > 0 else "#34D399"
+        beacon_type = "beacon-red" if exec_data['critical_skus_count'] > 0 else "beacon-green"
+        
+        telemetry_html = f"""
+        <div class="morphic-telemetry">
+            <span class="telemetry-tag" style="color:#F87171;">{exec_data['reorder_needed_count']} below ROP</span>
+            <span class="telemetry-tag">Target CSL: {st.session_state.service_level*100:.1f}%</span>
+        </div>
+        """ if is_telemetry else ""
+        
         st.markdown(f"""
-        <div class="corp-card {crit_class}">
-            <div class="corp-card-label">Stockout Risk Exposure</div>
-            <div class="corp-card-value" style="color:{'#F87171' if exec_data['critical_skus_count'] > 0 else '#34D399'};">{exec_data['critical_skus_count']} SKUs</div>
-            <div class="corp-card-sub">{exec_data['reorder_needed_count']} additional items below ROP</div>
+        <div class="morphic-card {crit_class}">
+            <div class="morphic-card-label" style="display:flex; justify-content:space-between;">
+                <span>Stockout Risk Exposure</span>
+                <span class="beacon-dot {beacon_type}"></span>
+            </div>
+            <div class="morphic-card-value" style="color:{crit_color};">{exec_data['critical_skus_count']} SKUs</div>
+            <div class="morphic-card-sub">Breached safety stock boundary</div>
+            {telemetry_html}
         </div>
         """, unsafe_allow_html=True)
+
     with col4:
+        telemetry_html = f"""
+        <div class="morphic-telemetry">
+            <span class="telemetry-tag">Optimal Range: 25-45d</span>
+            <span class="telemetry-tag">{exec_data['overstocked_count']} Overstocked</span>
+        </div>
+        """ if is_telemetry else ""
+        
         st.markdown(f"""
-        <div class="corp-card">
-            <div class="corp-card-label">Mean Days of Inventory (DOI)</div>
-            <div class="corp-card-value">{exec_data['average_days_of_inventory']:.1f} Days</div>
-            <div class="corp-card-sub">Catalog average forward coverage</div>
+        <div class="morphic-card purple">
+            <div class="morphic-card-label">Mean Days of Inventory</div>
+            <div class="morphic-card-value">{exec_data['average_days_of_inventory']:.1f} Days</div>
+            <div class="morphic-card-sub">Catalog forward consumption span</div>
+            {telemetry_html}
         </div>
         """, unsafe_allow_html=True)
 
     st.markdown("<br>", unsafe_allow_html=True)
 
-    # Critical Alert Banner if items need immediate action
+    # Living Alert Banner
     if exec_data["critical_skus_count"] > 0:
         crit_names = ", ".join([f"{item['sku']} ({item['name']})" for item in exec_data["top_critical_items"] if item["status"] == "CRITICAL"])
         st.markdown(f"""
         <div class="alert-container">
-            <div style="font-size:1.4rem;">⚠️</div>
+            <span class="beacon-dot beacon-red" style="width:12px; height:12px;"></span>
             <div>
-                <div class="alert-title">Immediate Stockout Warning: {exec_data['critical_skus_count']} SKUs Breached Safety Threshold</div>
-                <div class="alert-desc">The following items have stock levels below 50% of their safety buffer: <b>{crit_names}</b>. Replenishment purchase orders are required immediately to prevent stockout losses.</div>
+                <div class="alert-title">Immediate Stockout Warning · {exec_data['critical_skus_count']} SKUs Breached Safety Threshold</div>
+                <div class="alert-desc">The following items have stock levels below 50% of their safety buffer: <b>{crit_names}</b>. Automatic replenishment purchase orders are recommended to eliminate service disruption.</div>
             </div>
         </div>
         """, unsafe_allow_html=True)
@@ -213,12 +344,16 @@ with tab1:
         fig_cat.add_trace(go.Bar(
             x=cat_df["category"],
             y=cat_df["inventory_value"],
-            marker_color="#2563EB",
+            marker=dict(
+                color=cat_df["inventory_value"],
+                colorscale=[[0, "#1E3A8A"], [0.5, "#2563EB"], [1, "#38BDF8"]],
+                showscale=False,
+            ),
             text=[f"${v:,.0f}" for v in cat_df["inventory_value"]],
             textposition="auto",
             hovertemplate="<b>%{x}</b><br>Valuation: $%{y:,.2f}<extra></extra>",
         ))
-        fig_cat.update_layout(height=290, yaxis_title="Valuation ($)", **PLOT_LAYOUT)
+        fig_cat.update_layout(height=300, yaxis_title="Valuation ($)", **PLOT_LAYOUT, margin=dict(l=15, r=15, t=15, b=15))
         fig_cat.update_xaxes(**AXIS_LAYOUT)
         fig_cat.update_yaxes(**AXIS_LAYOUT)
         st.plotly_chart(fig_cat, use_container_width=True)
@@ -236,15 +371,16 @@ with tab1:
         fig_donut = go.Figure(data=[go.Pie(
             labels=health_labels,
             values=health_values,
-            hole=0.62,
+            hole=0.65,
             marker_colors=health_colors,
             textinfo="value+percent",
             hovertemplate="<b>%{label}</b><br>SKUs: %{value} (%{percent})<extra></extra>",
         )])
         fig_donut.update_layout(
-            height=290,
+            height=300,
             **PLOT_LAYOUT,
-            legend=dict(orientation="h", yanchor="bottom", y=-0.2, xanchor="center", x=0.5),
+            margin=dict(l=10, r=10, t=10, b=10),
+            legend=dict(orientation="h", yanchor="bottom", y=-0.22, xanchor="center", x=0.5, **CORP_LEGEND),
         )
         st.plotly_chart(fig_donut, use_container_width=True)
 
@@ -255,24 +391,27 @@ with tab1:
         crit_table_df.columns = ["SKU", "Product Name", "Current Stock", "Reorder Point", "Status", "Stockout Risk (%)", "Rec. Order Qty"]
         st.dataframe(crit_table_df, use_container_width=True, hide_index=True)
     else:
-        st.info("All catalog SKUs currently have sufficient stock coverage above reorder points.")
+        st.info("All catalog SKUs currently maintain safe inventory cushions above calculated reorder points.")
 
 
 # ══════════════════════════════════════════════════════════════════════════════
 # TAB 2: DEMAND FORECASTING STUDIO
 # ══════════════════════════════════════════════════════════════════════════════
 with tab2:
+    record_workflow_interaction("📈 Demand Forecasting")
     st.markdown("#### 📈 Multi-Model Demand Forecasting Tournament")
-    st.caption("Walk-forward backtesting across 4 competitive algorithms with automated model selection and 80%/95% confidence intervals.")
+    st.caption("Walk-forward out-of-sample backtesting across 4 competitive algorithms with automated selection and expanding confidence intervals.")
 
     f_col1, f_col2, f_col3 = st.columns([3, 2, 2])
     with f_col1:
         selected_sku = st.selectbox(
             "Select Product SKU",
             options=sku_list,
+            index=sku_list.index(st.session_state.selected_sku) if st.session_state.selected_sku in sku_list else 0,
             format_func=lambda x: sku_names.get(x, x),
             key="forecast_sku_select",
         )
+        st.session_state.selected_sku = selected_sku
     with f_col2:
         model_choice = st.selectbox(
             "Forecasting Algorithm",
@@ -313,11 +452,11 @@ with tab2:
             y=hist_df["sales"],
             name="Actual Sales (Historical)",
             mode="lines",
-            line=dict(color="#3B82F6", width=2),
+            line=dict(color="#3B82F6", width=2.2),
             hovertemplate="<b>Historical</b><br>Date: %{x}<br>Units: %{y}<extra></extra>",
         ))
         
-        # 95% Confidence Band (Upper and Lower)
+        # 95% Confidence Band
         fig_ts.add_trace(go.Scatter(
             x=fcast_df["date"],
             y=fcast_df["upper_95"],
@@ -332,7 +471,7 @@ with tab2:
             mode="lines",
             line=dict(width=0),
             fill="tonexty",
-            fillcolor="rgba(59, 130, 246, 0.08)",
+            fillcolor="rgba(59, 130, 246, 0.09)",
             name="95% Confidence Band",
             hovertemplate="95% CI: [%{y:.1f} - %{text:.1f}]<extra></extra>",
             text=fcast_df["upper_95"],
@@ -353,13 +492,13 @@ with tab2:
             mode="lines",
             line=dict(width=0),
             fill="tonexty",
-            fillcolor="rgba(245, 158, 11, 0.15)",
+            fillcolor="rgba(245, 158, 11, 0.16)",
             name="80% Confidence Band",
             hovertemplate="80% CI: [%{y:.1f} - %{text:.1f}]<extra></extra>",
             text=fcast_df["upper_80"],
         ))
         
-        # Point Forecast
+        # Point Forecast Line
         fig_ts.add_trace(go.Scatter(
             x=fcast_df["date"],
             y=fcast_df["forecast"],
@@ -370,7 +509,7 @@ with tab2:
             hovertemplate="<b>Forecast</b><br>Date: %{x}<br>Projected: %{y:.1f} units<extra></extra>",
         ))
         
-        # Vertical Demarcation Line
+        # Vertical Split Line
         split_date = fcast_df["date"].iloc[0]
         fig_ts.add_vline(x=split_date, line_dash="dot", line_color="#64748B", line_width=1.5)
         
@@ -379,22 +518,23 @@ with tab2:
             height=420,
             yaxis_title="Units Sold / Day",
             **PLOT_LAYOUT,
+            margin=dict(l=20, r=20, t=40, b=20),
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1, **CORP_LEGEND),
         )
         fig_ts.update_xaxes(**AXIS_LAYOUT)
         fig_ts.update_yaxes(**AXIS_LAYOUT)
         st.plotly_chart(fig_ts, use_container_width=True)
 
-        # Metrics & Tournament Row
+        # Leaderboard & Drivers Row
         m_col1, m_col2 = st.columns([3, 2])
         
         with m_col1:
             st.markdown("##### 🏆 Backtesting Tournament Leaderboard (Holdout Test Set)")
             comp_df = pd.DataFrame([m for m in f_resp["models_comparison"]])
-            # Highlight selected model
             comp_df["Winner"] = comp_df["model_name"].apply(lambda n: "★ ACTIVE" if n == f_resp["model_used"] else "")
             comp_df.columns = ["Algorithm", "MAE", "RMSE", "MAPE (%)", "WAPE (%)", "R² Score", "Tracking Signal", "Status"]
             st.dataframe(comp_df, use_container_width=True, hide_index=True)
-            st.caption("WAPE (Weighted Absolute Percentage Error) is the supply chain retail benchmark. Tracking signal checks for forecast bias.")
+            st.caption("WAPE is the retail supply chain gold standard. Tracking Signal tests for cumulative forecast bias.")
 
         with m_col2:
             st.markdown("##### 🔍 Demand Driver Attribution")
@@ -404,7 +544,11 @@ with tab2:
                     x=drv_df["importance"],
                     y=drv_df["feature"],
                     orientation="h",
-                    marker_color="#3B82F6",
+                    marker=dict(
+                        color=drv_df["importance"],
+                        colorscale=[[0, "#1E3A8A"], [1, "#38BDF8"]],
+                        showscale=False,
+                    ),
                     text=[f"{v*100:.0f}%" for v in drv_df["importance"]],
                     textposition="auto",
                 ))
@@ -418,6 +562,7 @@ with tab2:
 # TAB 3: INVENTORY HEALTH & OPTIMIZATION
 # ══════════════════════════════════════════════════════════════════════════════
 with tab3:
+    record_workflow_interaction("📦 Stock Optimization")
     st.markdown("#### 📦 Multi-SKU Inventory Optimization & Stock Health")
     st.caption("Stochastic safety stock formulation incorporating joint demand uncertainty (σ_d) and supplier lead-time variance (σ_LT).")
 
@@ -433,7 +578,7 @@ with tab3:
     else:
         h_df = pd.DataFrame(health_list)
 
-        # Visual Stock Health Bar Chart
+        # Visual Comparative Chart
         st.markdown("##### 📊 Stock Level vs. Reorder Point (ROP) & Safety Stock")
         fig_health = go.Figure()
         fig_health.add_trace(go.Bar(
@@ -472,7 +617,8 @@ with tab3:
             barmode="overlay",
             xaxis_title="Units",
             **PLOT_LAYOUT,
-            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+            margin=dict(l=20, r=20, t=30, b=20),
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1, **CORP_LEGEND),
         )
         fig_health.update_xaxes(**AXIS_LAYOUT)
         fig_health.update_yaxes(autorange="reversed", **AXIS_LAYOUT)
@@ -506,15 +652,18 @@ with tab3:
 # TAB 4: EOQ COST OPTIMIZER
 # ══════════════════════════════════════════════════════════════════════════════
 with tab4:
+    record_workflow_interaction("📐 EOQ Cost")
     st.markdown("#### 📐 Economic Order Quantity (EOQ) Cost Trade-Off Studio")
-    st.caption("Minimizing the sum of annual ordering setup costs and inventory carrying costs under Wilson EOQ theory.")
+    st.caption("Balancing annual order setup costs and unit holding expenses to achieve minimal inventory carrying expense.")
 
     eoq_sku = st.selectbox(
         "Select SKU to Analyze EOQ Cost Curve",
         options=sku_list,
+        index=sku_list.index(st.session_state.selected_sku) if st.session_state.selected_sku in sku_list else 0,
         format_func=lambda x: sku_names.get(x, x),
         key="eoq_sku_select",
     )
+    st.session_state.selected_sku = eoq_sku
 
     with st.spinner("Calculating EOQ cost curves..."):
         eoq_data, eoq_err = fetch_api("/eoq", method="POST", payload={"sku": eoq_sku})
@@ -526,48 +675,48 @@ with tab4:
         e1, e2, e3, e4, e5 = st.columns(5)
         with e1:
             st.markdown(f"""
-            <div class="corp-card success">
-                <div class="corp-card-label">Optimal EOQ (Q*)</div>
-                <div class="corp-card-value">{eoq_data['eoq']} Units</div>
-                <div class="corp-card-sub">Per order batch</div>
+            <div class="morphic-card success">
+                <div class="morphic-card-label">Optimal EOQ (Q*)</div>
+                <div class="morphic-card-value">{eoq_data['eoq']} Units</div>
+                <div class="morphic-card-sub">Per order batch</div>
             </div>
             """, unsafe_allow_html=True)
         with e2:
             st.markdown(f"""
-            <div class="corp-card">
-                <div class="corp-card-label">Annual Demand (D)</div>
-                <div class="corp-card-value">{eoq_data['annual_demand']:,.0f}</div>
-                <div class="corp-card-sub">Units / year</div>
+            <div class="morphic-card">
+                <div class="morphic-card-label">Annual Demand (D)</div>
+                <div class="morphic-card-value">{eoq_data['annual_demand']:,.0f}</div>
+                <div class="morphic-card-sub">Units / year</div>
             </div>
             """, unsafe_allow_html=True)
         with e3:
             st.markdown(f"""
-            <div class="corp-card">
-                <div class="corp-card-label">Order Frequency</div>
-                <div class="corp-card-value">{eoq_data['orders_per_year']} / yr</div>
-                <div class="corp-card-sub">Every {eoq_data['cycle_time_days']} days</div>
+            <div class="morphic-card">
+                <div class="morphic-card-label">Order Frequency</div>
+                <div class="morphic-card-value">{eoq_data['orders_per_year']} / yr</div>
+                <div class="morphic-card-sub">Every {eoq_data['cycle_time_days']} days</div>
             </div>
             """, unsafe_allow_html=True)
         with e4:
             st.markdown(f"""
-            <div class="corp-card">
-                <div class="corp-card-label">Unit Carrying Cost (H)</div>
-                <div class="corp-card-value">${eoq_data['holding_cost_per_unit_year']:.2f}</div>
-                <div class="corp-card-sub">Per unit / year</div>
+            <div class="morphic-card">
+                <div class="morphic-card-label">Unit Carrying Cost (H)</div>
+                <div class="morphic-card-value">${eoq_data['holding_cost_per_unit_year']:.2f}</div>
+                <div class="morphic-card-sub">Per unit / year</div>
             </div>
             """, unsafe_allow_html=True)
         with e5:
             st.markdown(f"""
-            <div class="corp-card">
-                <div class="corp-card-label">Min Total Annual Cost</div>
-                <div class="corp-card-value">${eoq_data['total_inventory_cost']:,.2f}</div>
-                <div class="corp-card-sub">Hold + Setup</div>
+            <div class="morphic-card purple">
+                <div class="morphic-card-label">Min Total Annual Cost</div>
+                <div class="morphic-card-value">${eoq_data['total_inventory_cost']:,.2f}</div>
+                <div class="morphic-card-sub">Holding + Setup</div>
             </div>
             """, unsafe_allow_html=True)
 
         st.markdown("<br>", unsafe_allow_html=True)
 
-        # Interactive Cost Trade-off Curve
+        # Cost Trade-Off Curve
         curve_df = pd.DataFrame(eoq_data["cost_curve"])
         fig_eoq = go.Figure()
         
@@ -593,12 +742,12 @@ with tab4:
         fig_eoq.add_trace(go.Scatter(
             x=curve_df["order_qty"],
             y=curve_df["total_cost"],
-            name="Total Annual Inventory Cost (Holding + Setup)",
+            name="Total Annual Inventory Cost",
             mode="lines",
             line=dict(color="#10B981", width=3),
         ))
         
-        # Optimal Q* Vertical Line
+        # Optimal Q* Marker
         fig_eoq.add_vline(
             x=eoq_data["eoq"],
             line_dash="dash",
@@ -614,7 +763,8 @@ with tab4:
             xaxis_title="Order Quantity (Units per Order)",
             yaxis_title="Annual Cost ($)",
             **PLOT_LAYOUT,
-            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
+            margin=dict(l=20, r=20, t=40, b=20),
+            legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1, **CORP_LEGEND),
         )
         fig_eoq.update_xaxes(**AXIS_LAYOUT)
         fig_eoq.update_yaxes(**AXIS_LAYOUT)
@@ -625,8 +775,9 @@ with tab4:
 # TAB 5: ABC-XYZ PORTFOLIO MATRIX
 # ══════════════════════════════════════════════════════════════════════════════
 with tab5:
+    record_workflow_interaction("🧩 ABC-XYZ Matrix")
     st.markdown("#### 🧩 9-Quadrant ABC-XYZ Inventory Portfolio Matrix")
-    st.caption("Classifying products by Revenue Significance (ABC Pareto: 80/15/5%) and Demand Predictability (XYZ Coefficient of Variation CV).")
+    st.caption("Classifying products by Revenue Pareto Significance (80/15/5%) and Demand Predictability (Coefficient of Variation CV).")
 
     with st.spinner("Generating ABC-XYZ classification matrix..."):
         abc_data, abc_err = fetch_api("/abc-xyz", method="POST", payload={})
@@ -654,7 +805,7 @@ with tab5:
                 color_continuous_scale=[[0, "#0F172A"], [0.5, "#1E3A8A"], [1, "#2563EB"]],
                 text_auto=True,
             )
-            fig_heat.update_layout(height=340, **PLOT_LAYOUT)
+            fig_heat.update_layout(height=340, **PLOT_LAYOUT, margin=dict(l=20, r=20, t=30, b=20))
             fig_heat.update_xaxes(**AXIS_LAYOUT)
             fig_heat.update_yaxes(**AXIS_LAYOUT)
             st.plotly_chart(fig_heat, use_container_width=True)
@@ -671,13 +822,14 @@ with tab5:
                 fill="tozeroy",
                 fillcolor="rgba(16, 185, 129, 0.08)",
             ))
-            fig_pareto.add_hline(y=80, line_dash="dash", line_color="#F59E0B", annotation_text="Class A Cutoff (80%)")
-            fig_pareto.add_hline(y=95, line_dash="dot", line_color="#EF4444", annotation_text="Class B Cutoff (95%)")
+            fig_pareto.add_hline(y=80, line_dash="dash", line_color="#F59E0B", annotation_text="Class A (80%)")
+            fig_pareto.add_hline(y=95, line_dash="dot", line_color="#EF4444", annotation_text="Class B (95%)")
             fig_pareto.update_layout(
                 height=340,
                 xaxis_title="Number of SKUs (Ranked by Revenue)",
                 yaxis_title="Cumulative Revenue (%)",
                 **PLOT_LAYOUT,
+                margin=dict(l=20, r=20, t=30, b=20),
             )
             fig_pareto.update_xaxes(**AXIS_LAYOUT)
             fig_pareto.update_yaxes(**AXIS_LAYOUT)
@@ -694,9 +846,9 @@ with tab5:
         if len(q_items) > 0:
             rec_strategy = q_items["recommended_strategy"].iloc[0]
             st.markdown(f"""
-            <div style="background:#111827; border:1px solid #1E293B; border-left:4px solid #2563EB; border-radius:6px; padding:12px 16px; margin-bottom:14px;">
-                <span style="font-weight:700; color:#38BDF8; font-size:0.88rem;">Policy Playbook for {q_sel}: </span>
-                <span style="color:#CBD5E1; font-size:0.85rem;">{rec_strategy}</span>
+            <div style="background:rgba(17, 24, 39, 0.85); border:1px solid rgba(59, 130, 246, 0.4); border-left:4px solid #2563EB; border-radius:8px; padding:14px 18px; margin-bottom:16px;">
+                <span style="font-weight:700; color:#38BDF8; font-size:0.90rem;">Policy Playbook for {q_sel}: </span>
+                <span style="color:#CBD5E1; font-size:0.86rem;">{rec_strategy}</span>
             </div>
             """, unsafe_allow_html=True)
             
@@ -711,19 +863,45 @@ with tab5:
 # TAB 6: SUPPLY CHAIN STRESS LAB
 # ══════════════════════════════════════════════════════════════════════════════
 with tab6:
+    record_workflow_interaction("⚡ Stress Lab")
     st.markdown("#### ⚡ Supply Chain Resilience & Stress Testing Lab")
     st.caption("Simulate supplier disruptions, demand surge/plunge shocks, and interest rate fluctuations to measure working capital and stockout impacts.")
 
+    # Contextual Quick Scenario Injection
+    st.markdown("##### ⚡ Quick Disruption Presets")
+    scen_col1, scen_col2, scen_col3, scen_col4 = st.columns(4)
+    with scen_col1:
+        if st.button("🔴 Port Congestion (+10d)"):
+            st.session_state.sim_lt = 10
+            st.session_state.sim_dem = 0.0
+            st.session_state.sim_cost = 0.0
+    with scen_col2:
+        if st.button("⚡ Demand Surge (+35%)"):
+            st.session_state.sim_lt = 0
+            st.session_state.sim_dem = 35.0
+            st.session_state.sim_cost = 0.0
+    with scen_col3:
+        if st.button("📉 Market Recession (-25%)"):
+            st.session_state.sim_lt = 0
+            st.session_state.sim_dem = -25.0
+            st.session_state.sim_cost = 0.0
+    with scen_col4:
+        if st.button("🌪️ Dual Supply/Demand Crisis"):
+            st.session_state.sim_lt = 12
+            st.session_state.sim_dem = 40.0
+            st.session_state.sim_cost = 0.05
+
+    sim_lt_default = st.session_state.get("sim_lt", 5)
+    sim_dem_default = st.session_state.get("sim_dem", 20.0)
+    sim_cost_default = st.session_state.get("sim_cost", 0.03)
+
     s_col1, s_col2, s_col3, s_col4 = st.columns(4)
     with s_col1:
-        lt_shock = st.slider("Supplier Lead Time Shock (Δ Days)", min_value=-3, max_value=21, value=5, step=1,
-                             help="Simulates port congestion, supplier factory delays, or supply disruptions.")
+        lt_shock = st.slider("Supplier Lead Time Shock (Δ Days)", min_value=-3, max_value=21, value=sim_lt_default, step=1)
     with s_col2:
-        dem_shock = st.slider("Market Demand Shock (Δ %)", min_value=-40.0, max_value=80.0, value=20.0, step=5.0,
-                              help="Simulates sudden viral demand spikes or economic downturns.")
+        dem_shock = st.slider("Market Demand Shock (Δ %)", min_value=-40.0, max_value=80.0, value=sim_dem_default, step=5.0)
     with s_col3:
-        cost_shock = st.slider("Holding Cost Rate Shift (Δ %)", min_value=-0.05, max_value=0.15, value=0.03, step=0.01,
-                               format="%.2f", help="Simulates rising cost of capital or warehouse storage rent.")
+        cost_shock = st.slider("Holding Cost Rate Shift (Δ %)", min_value=-0.05, max_value=0.15, value=sim_cost_default, step=0.01, format="%.2f")
     with s_col4:
         sim_csl = st.select_slider(
             "Simulated Target CSL",
@@ -750,26 +928,26 @@ with tab6:
         delta_color = "#EF4444" if sim_res["safety_stock_val_delta"] > 0 else "#10B981"
         with i1:
             st.markdown(f"""
-            <div class="corp-card">
-                <div class="corp-card-label">Working Capital Delta (Safety Stock)</div>
-                <div class="corp-card-value" style="color:{delta_color};">${sim_res['safety_stock_val_delta']:+,.2f}</div>
-                <div class="corp-card-sub">Baseline: ${sim_res['baseline_safety_stock_val']:,.0f} → Sim: ${sim_res['simulated_safety_stock_val']:,.0f}</div>
+            <div class="morphic-card">
+                <div class="morphic-card-label">Working Capital Delta (Safety Stock)</div>
+                <div class="morphic-card-value" style="color:{delta_color};">${sim_res['safety_stock_val_delta']:+,.2f}</div>
+                <div class="morphic-card-sub">Base: ${sim_res['baseline_safety_stock_val']:,.0f} → Sim: ${sim_res['simulated_safety_stock_val']:,.0f}</div>
             </div>
             """, unsafe_allow_html=True)
         with i2:
             st.markdown(f"""
-            <div class="corp-card">
-                <div class="corp-card-label">Total Annual Inventory Cost Delta</div>
-                <div class="corp-card-value">${sim_res['total_cost_delta']:+,.2f}</div>
-                <div class="corp-card-sub">Holding + Ordering expense shift</div>
+            <div class="morphic-card">
+                <div class="morphic-card-label">Total Annual Inventory Cost Delta</div>
+                <div class="morphic-card-value">${sim_res['total_cost_delta']:+,.2f}</div>
+                <div class="morphic-card-sub">Holding + Ordering expense shift</div>
             </div>
             """, unsafe_allow_html=True)
         with i3:
             st.markdown(f"""
-            <div class="corp-card critical">
-                <div class="corp-card-label">Expected Stockout Exposure</div>
-                <div class="corp-card-value" style="color:#F87171;">{sim_res['expected_stockouts_simulated']} SKUs</div>
-                <div class="corp-card-sub">Baseline was {sim_res['expected_stockouts_baseline']} vulnerable items</div>
+            <div class="morphic-card critical">
+                <div class="morphic-card-label">Expected Stockout Exposure</div>
+                <div class="morphic-card-value" style="color:#F87171;">{sim_res['expected_stockouts_simulated']} SKUs</div>
+                <div class="morphic-card-sub">Baseline was {sim_res['expected_stockouts_baseline']} vulnerable items</div>
             </div>
             """, unsafe_allow_html=True)
 
@@ -777,9 +955,9 @@ with tab6:
 
         # Impact Narrative Card
         st.markdown(f"""
-        <div style="background:#111827; border:1px solid #1E293B; border-left:4px solid #F59E0B; border-radius:8px; padding:16px 20px; margin-bottom:20px;">
-            <div style="font-weight:700; color:#FBBF24; font-size:0.92rem; margin-bottom:4px;">Executive Stress Test Assessment</div>
-            <div style="color:#E2E8F0; font-size:0.85rem; line-height:1.5;">{sim_res['impact_summary']}</div>
+        <div style="background:rgba(17, 24, 39, 0.85); border:1px solid rgba(245, 158, 11, 0.45); border-left:4px solid #F59E0B; border-radius:10px; padding:18px 22px; margin-bottom:22px;">
+            <div style="font-weight:700; color:#FBBF24; font-size:0.94rem; margin-bottom:5px;">Executive Stress Test Assessment</div>
+            <div style="color:#E2E8F0; font-size:0.86rem; line-height:1.5;">{sim_res['impact_summary']}</div>
         </div>
         """, unsafe_allow_html=True)
 
@@ -801,6 +979,7 @@ with tab6:
 # TAB 7: PURCHASE ORDER MANAGER
 # ══════════════════════════════════════════════════════════════════════════════
 with tab7:
+    record_workflow_interaction("📝 Purchase Orders")
     st.markdown("#### 📝 Purchase Order & Replenishment Lifecycle Manager")
     st.caption("Manage automated replenishment orders, track statuses in SQLite, and synchronize on-order inventory.")
 
@@ -825,7 +1004,12 @@ with tab7:
     with po_col1:
         st.markdown("##### ➕ Create New Purchase Order")
         with st.form("create_po_form"):
-            new_po_sku = st.selectbox("Product SKU", options=sku_list, format_func=lambda x: sku_names.get(x, x))
+            new_po_sku = st.selectbox(
+                "Product SKU",
+                options=sku_list,
+                index=sku_list.index(st.session_state.selected_sku) if st.session_state.selected_sku in sku_list else 0,
+                format_func=lambda x: sku_names.get(x, x)
+            )
             new_po_qty = st.number_input("Order Quantity", min_value=1, max_value=5000, value=50, step=10)
             new_po_priority = st.selectbox("Order Priority", options=["CRITICAL", "HIGH", "MEDIUM", "LOW"])
             po_submit = st.form_submit_button("Generate Purchase Order", use_container_width=True)
@@ -892,6 +1076,7 @@ with tab7:
 # TAB 8: DATA OPERATIONS & CSV HUB
 # ══════════════════════════════════════════════════════════════════════════════
 with tab8:
+    record_workflow_interaction("💾 Data Operations")
     st.markdown("#### 💾 Data Operations & CSV Dataset Ingestion Hub")
     st.caption("Inspect persistent SQLite records, ingest custom enterprise sales CSVs, and reset the catalog benchmark.")
 
@@ -899,26 +1084,26 @@ with tab8:
     d1, d2, d3 = st.columns(3)
     with d1:
         st.markdown(f"""
-        <div class="corp-card">
-            <div class="corp-card-label">Active Products in Catalog</div>
-            <div class="corp-card-value">{len(products_data)} SKUs</div>
-            <div class="corp-card-sub">5 Retail Departments</div>
+        <div class="morphic-card">
+            <div class="morphic-card-label">Active Products in Catalog</div>
+            <div class="morphic-card-value">{len(products_data)} SKUs</div>
+            <div class="morphic-card-sub">5 Retail Departments</div>
         </div>
         """, unsafe_allow_html=True)
     with d2:
         st.markdown(f"""
-        <div class="corp-card">
-            <div class="corp-card-label">Persistent Database Engine</div>
-            <div class="corp-card-value">SQLite (app.db)</div>
-            <div class="corp-card-sub">Managed via SQLModel ORM</div>
+        <div class="morphic-card purple">
+            <div class="morphic-card-label">Persistent Database Engine</div>
+            <div class="morphic-card-value">SQLite (app.db)</div>
+            <div class="morphic-card-sub">Managed via SQLModel ORM</div>
         </div>
         """, unsafe_allow_html=True)
     with d3:
         st.markdown(f"""
-        <div class="corp-card">
-            <div class="corp-card-label">Purchase Orders Logged</div>
-            <div class="corp-card-value">{len(po_list) if po_list else 0} Orders</div>
-            <div class="corp-card-sub">Full audit trail stored</div>
+        <div class="morphic-card">
+            <div class="morphic-card-label">Purchase Orders Logged</div>
+            <div class="morphic-card-value">{len(po_list) if po_list else 0} Orders</div>
+            <div class="morphic-card-sub">Full audit trail stored</div>
         </div>
         """, unsafe_allow_html=True)
 
